@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rust Bootcamp: 60 weeks of Rust</title>
+<style>
+body{margin:0;background:#fff;color:#222;font:17px/1.65 system-ui,sans-serif}pre,code,header{font-family:Consolas,monospace}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:3px solid #b7410e}#bar{margin-left:auto}
+.wrap{display:flex;flex-wrap:wrap}nav{flex:0 0 270px;padding:12px;font-size:14px;max-height:100vh;overflow:auto}
+main{flex:1 1 320px;min-width:0;max-width:680px;padding:24px}summary{cursor:pointer;padding:4px}
+nav button{display:block;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:3px 10px}nav .on{color:#b7410e;font-weight:700}
+h1{line-height:1.25}h3{margin-top:32px}a{color:#b7410e}pre{background:#f6f2ef;border-left:3px solid #b7410e;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.act{background:#b7410e;color:#fff;border:0;border-radius:4px;padding:9px 16px;cursor:pointer;font:inherit}.act:disabled{opacity:.4}
+label{display:block;padding:4px 0}input[type=text]{font:inherit;padding:7px;max-width:100%}
+#cert{border:4px double #b7410e;padding:30px;text-align:center;margin-top:16px}#cert .name{font:italic 2rem Georgia,serif;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){body{background:#1f1c1a;color:#eee}pre{background:#2b2623}a,nav .on{color:#ff8a4c}}
+@media print{@page{size:landscape}header,nav,main>:not(#cert){display:none!important}body{background:#fff;color:#000}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="gear" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#f74c00" stroke-width="12" stroke-dasharray="8 7.96"/><circle cx="50" cy="50" r="32" fill="#23201e" stroke="#f74c00" stroke-width="6"/><path d="M39 36L25 50l14 14M61 36l14 14-14 14M55 32L45 68" fill="none" stroke="#fbf1e6" stroke-width="5"/></symbol>
+<symbol id="ferris" viewBox="0 0 120 80"><path d="M26 52L8 66M32 60L22 76M94 52l18 14M88 60l10 16" stroke="#c53d0b" stroke-width="7" stroke-linecap="round"/><path d="M22 42Q2 40 3 18l12 12 5-17q17 12 9 27zM98 42q20-2 19-24l-12 12-5-17q-17 12-9 27z" fill="#f74c00"/><path d="M20 56L24 34l10 4 3-14 11 8 12-14 12 14 11-8 3 14 10-4 4 22Q60 78 20 56z" fill="#f74c00"/><circle cx="49" cy="46" r="7" fill="#fff"/><circle cx="71" cy="46" r="7" fill="#fff"/><circle cx="50" cy="47" r="4"/><circle cx="70" cy="47" r="4"/><path d="M53 58q7 5 14 0" stroke="#000" stroke-width="2" fill="none"/></symbol>
+</svg>
+<header><svg width="48" height="32" role="img" aria-label="Ferris"><use href="#ferris"/></svg><b>Rust Bootcamp</b><div id="bar" role="status"></div></header>
+<div class="wrap"><nav id="nav" aria-label="cargo modules"></nav><main id="main"></main></div>
+<script>
+// Module: name | videos link | video label | extra reading link | reading label
+const M=`Toolchain and basics|https://www.youtube.com/@RustVideos|Official Rust channel|https://doc.rust-lang.org/cargo/|The Cargo Book
+Ownership and borrowing|https://www.youtube.com/@letsgetrusty|Let's Get Rusty|https://doc.rust-lang.org/reference/|The Rust Reference
+Data modelling and collections|https://www.youtube.com/@letsgetrusty|Let's Get Rusty|https://doc.rust-lang.org/std/collections/|std::collections
+Errors, modules and testing|https://www.youtube.com/@NoBoilerplate|No Boilerplate|https://rust-lang.github.io/api-guidelines/|API Guidelines
+Generics, traits and lifetimes|https://www.youtube.com/@_noisecode|Logan Smith|https://doc.rust-lang.org/std/|Standard library docs
+Closures, iterators and CLI craft|https://www.youtube.com/@_noisecode|Logan Smith|https://rust-cli.github.io/book/|Command Line Apps in Rust
+Smart pointers and patterns|https://www.youtube.com/@jonhoo|Jon Gjengset|https://rust-unofficial.github.io/too-many-lists/|Too Many Linked Lists
+Concurrency|https://www.youtube.com/@jonhoo|Jon Gjengset|https://marabos.nl/atomics/|Rust Atomics and Locks
+Async Rust|https://www.youtube.com/@jonhoo|Jon Gjengset|https://tokio.rs/tokio/tutorial|Tokio tutorial
+Macros and unsafe|https://www.youtube.com/@jonhoo|Jon Gjengset|https://doc.rust-lang.org/nomicon/|The Rustonomicon
+Systems programming|https://www.youtube.com/@RustVideos|RustConf talks, official channel|https://doc.rust-lang.org/embedded-book/|Embedded Rust Book
+Web services and data|https://www.youtube.com/@letsgetrusty|Let's Get Rusty|https://docs.rs/axum/|axum documentation
+Performance and shipping|https://www.youtube.com/@RustVideos|RustConf talks, official channel|https://nnethercote.github.io/perf-book/|Rust Performance Book
+Capstone and career|https://www.youtube.com/@NoBoilerplate|No Boilerplate|https://rust-lang.github.io/api-guidelines/checklist.html|API review checklist`.split("\n").map(r=>r.split("|"));
+const SIZE=[4,4,5,4,4,5,4,4,5,4,4,5,4,4];
+// Week: topic | Book chapter | practice | project | brief | criteria (;)
+const W=`Setup and first programs|1|Install rustup; break and fix Hello World|Crab Greeter|Print a personalised ASCII banner.|Reads a name;Handles empty input;cargo run has no warnings
+Variables and types|3|Predict, then test, integer overflow|Unit Forge|Convert temperature, length and mass.|Three conversion kinds;Invalid numbers do not panic;Two decimal output
+Functions and control flow|3|Write FizzBuzz three ways|Dice Duel|Turn-based dice game with a seeded generator.|Best of five;Logic split into functions;Same seed replays a game
+Loops and Rustlings review|3|Finish the early Rustlings exercises|Prime Sieve CLI|List primes up to a limit.|Takes limit argument;1000 gives 168 primes;Rejects bad input
+Ownership and moves|4|Draw stack and heap for a String move|Inventory Mover|Transfer items between two warehouses.|No clone calls;Items move by value;Missing item is reported
+Borrowing|4|Fix five borrow checker errors|Gradebook Borrower|Compute statistics over borrowed scores.|Functions take slices;Mean and median;One mutable updater
+Slices and strings|4|Iterate over bytes and chars|Palindrome Inspector|Find palindromes in a sentence.|Returns &str slices;Ignores punctuation;Unicode input is safe
+Ownership consolidation|4|Explain three lifetime errors aloud|Ring Buffer Log|Fixed-capacity log of recent commands.|Oldest entry is overwritten;Capacity zero handled;Has unit tests
+Structs and methods|5|Add methods and associated functions|Parking Garage|Model bays, vehicles and fees.|Uses impl blocks;Refuses when full;Fee tests pass
+Enums and match|6|Replace booleans with enums|Vending Machine|A state machine that sells snacks.|States are an enum;Exhaustive match;Returns change
+Vectors and strings|8|Sort and deduplicate vectors|Playlist Shuffler|Manage and reorder a music queue.|Add, remove, move;Seeded shuffle;No out-of-bounds panic
+Hash maps|8|Use the entry API|Word Frequency Atlas|Rank words in a text file.|Case-insensitive;Top N flag;Stable tie order
+Collections review|8|Choose among Vec, HashSet, BTreeMap|Library Lending Desk|Track books, members and loans.|Prevents double loans;Sorted report;Five tests
+Panic and Result|9|Replace unwrap with the ? operator|Config Doctor|Validate a key=value file.|Custom error enum;Line numbers in errors;Non-zero exit on failure
+Packages and modules|7|Split one file into modules|Recipe Box Library|A library crate with a thin binary.|Public API is minimal;Three modules;cargo doc builds
+Testing|11|Write unit and integration tests|Bowling Scorekeeper|Build a scorer test first.|Perfect game is 300;Integration tests;Invalid rolls return Err
+Error design and crates|9|Try thiserror and anyhow|Expense Ledger|Persist expenses to CSV.|Library and app errors differ;Survives restart;Monthly totals
+Generics|10|Make a largest function generic|Generic Matrix|Add and multiply small matrices.|Generic over numbers;Size mismatch returns Err;Tests two types
+Traits|10|Implement Display and From|Shape Renderer|Draw shapes as text through a trait.|Three implementors;Default method;Uses impl Trait
+Lifetimes|10|Annotate struct lifetimes|Zero-Copy INI Reader|Parse sections borrowing the source.|No String allocations for values;Lifetimes compile;Malformed lines reported
+Trait objects|18|Compare dyn with generics|Plugin Calculator|Operators registered at runtime.|Box<dyn Trait>;Add an operator without editing the core;Divide by zero handled
+Closures|13|Identify Fn, FnMut, FnOnce|Rule Engine|Filter orders with composable closures.|Rules combine with and/or;Stateful counter rule;Tested
+Iterators|13|Rewrite loops as adapters|Log Lens|Summarise server logs lazily.|Streams line by line;Custom Iterator;Counts by level
+CLI arguments and I/O|12|Build the Book's minigrep|Tree Walker|Print a directory tree.|Depth flag;Errors go to stderr;Skips unreadable folders
+Serde and formats|12|Derive Serialize and Deserialize|Kanban CLI|A task board stored as JSON.|Uses clap and serde;Three columns;Atomic save
+Publishing quality|14|Run clippy and rustfmt|Markdown Table Formatter|Align tables in Markdown files.|Idempotent;--check mode;Doc tests pass
+Box and recursive types|15|Build a cons list|Expression Tree Evaluator|Parse and evaluate arithmetic.|Precedence correct;Boxed nodes;Errors, not panics
+Rc and RefCell|15|Break a reference cycle with Weak|Family Graph|Linked relatives with parent links.|No leaked cycles;Weak parents;Drop is verified
+Pattern matching|19|Use guards and bindings|Robot Command Interpreter|Run movement commands on a grid.|Slice patterns;Boundary checks;Undo works
+Data structures|15|Read Too Many Linked Lists|LRU Cache|Constant-time cache without unsafe.|O(1) get and put;Eviction tests;Generic keys
+Threads|16|Spawn and join threads|Parallel File Hasher|Checksum files across workers.|Thread count flag;Same result as serial;Uses scoped threads
+Channels|16|Build producer and consumer|Restaurant Kitchen Sim|Orders flow between stations.|mpsc channels;Clean shutdown;No order lost
+Shared state|16|Use Arc with Mutex and RwLock|Bank Vault|Concurrent transfers between accounts.|Total is conserved;No deadlock;Stress test
+Atomics and pools|21|Study memory orderings|Handmade Thread Pool|Execute jobs on fixed workers.|Graceful Drop;Survives a panicking job;Atomic metrics
+Futures and async/await|17|Run two futures concurrently|Countdown Orchestra|Many timers on one runtime.|Uses join;Timers overlap;Cancel one timer
+Tokio tasks|17|Try spawn and select|Uptime Watcher|Probe TCP endpoints periodically.|Timeouts;Concurrent probes;Ctrl-C exits cleanly
+Async networking|21|Write an echo server|Chat Relay|Multi-user TCP chat.|Broadcast channel;Nicknames;Disconnects handled
+Streams and backpressure|17|Use bounded channels|Feed Aggregator|Merge several simulated feeds.|Bounded queue;Deduplicates;Rate limit
+Async internals|17|Implement Future by hand|Tiny Executor|Run futures with your own waker.|Custom waker;Runs three tasks;No busy loop
+Declarative macros|20|Write a vec-like macro|Test Table Macro|Generate tests from a table.|macro_rules repetition;Named cases;Trailing comma allowed
+Procedural macros|20|Read about derive macros|Derive Describe|Derive a field listing for structs.|Separate proc-macro crate;Uses syn and quote;Compile error on enums
+Unsafe Rust|20|Run Miri on raw pointer code|Arena Allocator|Bump allocate values in one buffer.|Safety comments;Respects alignment;Miri passes
+FFI|20|Call a C function|C String Bridge|Call Rust from a C program.|extern "C" exports;No memory leaks;Null checked
+Binary data|8|Practise bit operations|BMP Darkroom|Filter bitmap images by hand.|Parses header;Grayscale and invert;Rejects other formats
+Processes and signals|12|Use std::process::Command|Mini Shell|Run commands with pipes.|Built-in cd;One pipe;Reports exit status
+Emulation|19|Decode opcodes with match|CHIP-8 Emulator|Run classic CHIP-8 programs.|All core opcodes;Terminal display;Opcode tests
+no_std concepts|20|Compile a no_std library|Sensor Packet Codec|Encode packets without allocation.|#![no_std];CRC check;Round-trip tests
+HTTP from scratch|21|Build the Book's web server|Static Site Server|Serve a folder over HTTP.|Correct status codes;Blocks path traversal;Concurrent requests
+REST with axum|17|Add routes and extractors|Bookmark API|CRUD service for links.|Validation;Proper status codes;Handler tests
+Databases|9|Use SQLx with SQLite|Habit Tracker Service|Record daily habits in a database.|Migrations;Parameterised queries;Streak endpoint
+Authentication and security|9|Hash passwords with argon2|Notes Vault API|Private notes per user.|Hashed passwords;Expiring sessions;Users cannot read others' notes
+Observability and clients|11|Add tracing spans|Job Queue Service|Background jobs with retries.|Persistent jobs;Exponential backoff;Structured logs
+Profiling and benchmarks|13|Benchmark with criterion|Spell Checker Turbo|Suggest words, then optimise.|Benchmark before and after;Flamegraph notes;Results unchanged
+Data parallelism|16|Use rayon|Mandelbrot Forge|Render fractals in parallel.|Writes image file;Matches serial output;Speedup reported
+WebAssembly|14|Follow the MDN Rust to Wasm guide|Life in the Browser|Game of Life compiled to Wasm.|wasm-bindgen;Pause and step;Core tested natively
+CI and releases|14|Write a CI workflow|Release-Ready Changelog Tool|Generate notes from commit text.|CI runs tests and clippy;SemVer grouping;Release binary
+Capstone design|7|Write a design note|Capstone: KV Store Engine|Append-only key-value store.|Set, get, delete;Recovers after restart;Design note
+Capstone build|16|Review your own pull request|Capstone: Networked KV Server|Serve a storage engine over TCP.|Documented protocol;Many clients;Integration tests
+Capstone product|11|Deploy locally and load test|Capstone: Team Issue Tracker|Full web app with accounts and database.|Auth and roles;Tests in CI;README with setup
+Portfolio and interviews|21|Contribute docs or a fix to open source|Capstone: Portfolio Showcase Generator|Build a static portfolio from project metadata.|Reads TOML;Generates HTML;Published repository and demo notes`.split("\n").map(r=>r.split("|"));
+const $=s=>document.querySelector(s);
+let S={name:"",t:{},d:{}};
+try{S={...S,...JSON.parse(localStorage.getItem("forge"))}}catch(e){}
+const save=()=>{try{localStorage.setItem("forge",JSON.stringify(S))}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const modOf=i=>{let m=0,n=SIZE[0];while(i>=n)n+=SIZE[++m];return m};
+const done=i=>S.t[i]&&S.t[i].filter(Boolean).length===4;
+const link=(u,t)=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`;
+const BOOK={1:"ch01-00-getting-started",3:"ch03-00-common-programming-concepts",4:"ch04-00-understanding-ownership",5:"ch05-00-structs",6:"ch06-00-enums",7:"ch07-00-managing-growing-projects-with-packages-crates-and-modules",8:"ch08-00-common-collections",9:"ch09-00-error-handling",10:"ch10-00-generics",11:"ch11-00-testing",12:"ch12-00-an-io-project",13:"ch13-00-functional-features",14:"ch14-00-more-about-cargo",15:"ch15-00-smart-pointers",16:"ch16-00-concurrency",17:"ch17-00-async-await",18:"ch18-00-oop",19:"ch19-00-patterns",20:"ch20-00-advanced-features",21:"ch21-00-final-project-a-web-server"};
+let cur=-1;
+function nav(){let i=0,h='<button data-w="-1">cargo home</button>';SIZE.forEach((n,m)=>{h+=`<details ${cur>=0&&modOf(cur)===m?"open":""}><summary>mod ${m+1}: ${M[m][0]}</summary>`;for(let k=0;k<n;k++,i++)h+=`<button data-w="${i}" class="${i===cur?"on":""}">${done(i)?"✔":"○"} week ${i+1}: ${W[i][0]}</button>`;h+="</details>"});$("#nav").innerHTML=h;
+const c=W.filter((_,j)=>done(j)).length,f=Math.round(c/6);$("#bar").textContent=`Compiling you [${"=".repeat(f)}${f<10?">":""}${" ".repeat(Math.max(0,9-f))}] ${c}/60`;$("#bar").style.whiteSpace="pre"}
+const L=String.raw`A Rust program starts at main. println! prints a line.§fn main() { println!("Hello!"); }
+let makes a variable. It cannot change unless you add mut.§let mut age: u32 = 20; age += 1;
+Functions declare input and output types. The last line without ; is returned.§fn double(n: i32) -> i32 { n * 2 }
+Repeat with for, while or loop. 1..=5 includes 5.§for n in 1..=5 { if n % 2 == 0 { println!("{n}"); } }
+Each value has one owner. Assigning a String moves it.§let a = String::from("hi"); let b = a; // a is now unusable
+& borrows without taking. You may have many readers or one writer.§fn len(s: &String) -> usize { s.len() }
+A slice is a view of part of a collection. String slices count bytes.§let word: &str = &"hello world"[0..5];
+Data is freed when its owner leaves scope. A reference may never outlive it.§{ let s = String::from("temp"); } // s is dropped here
+A struct groups data; impl gives it methods.§struct Car { fuel: u32 } impl Car { fn empty(&self) -> bool { self.fuel == 0 } }
+An enum is one of several choices. match must cover all of them.§enum Light { Red, Green } match light { Light::Red => "stop", Light::Green => "go" }
+Vec is a growable list. get returns None instead of crashing.§let mut v = vec![3, 1, 2]; v.push(4); v.sort(); let x = v.get(10);
+HashMap stores key and value pairs.§let mut m = std::collections::HashMap::new(); *m.entry("cat").or_insert(0) += 1;
+Use Vec for order, HashSet for uniqueness, BTreeMap for sorted keys.§let ids: std::collections::HashSet<u32> = [1, 1, 2].into(); // two items
+Result is Ok or Err. ? passes the error to the caller.§fn read() -> std::io::Result<String> { let t = std::fs::read_to_string("a.txt")?; Ok(t) }
+mod splits code into parts. Items are private until marked pub.§mod shop { pub fn open() {} } shop::open();
+A #[test] function checks behaviour. Run it with cargo test.§#[test] fn adds() { assert_eq!(2 + 2, 4); }
+Describe each failure with its own enum variant. thiserror saves typing.§#[derive(Debug)] enum AppError { Missing, BadNumber(String) }
+Generics let one function work with many types. Bounds say what they must do.§fn max<T: PartialOrd>(a: T, b: T) -> T { if a > b { a } else { b } }
+A trait is a promise of behaviour that types implement.§trait Speak { fn hi(&self) -> String; } struct Dog; impl Speak for Dog { fn hi(&self) -> String { "woof".into() } }
+Lifetimes say how long a returned reference stays valid.§fn first<'a>(a: &'a str, _b: &str) -> &'a str { a }
+dyn Trait lets one list hold different types.§let pets: Vec<Box<dyn Speak>> = vec![Box::new(Dog)];
+A closure is a small function that can capture variables.§let min = 10; let big = |n: i32| n > min;
+Iterators are lazy: nothing runs until you collect or loop.§let sq: Vec<i32> = (1..5).map(|n| n * n).collect();
+std::env::args gives command line words. Errors go to eprintln!.§let path = std::env::args().nth(1).unwrap_or(".".into());
+serde turns structs into text and back. Run: cargo add serde --features derive§#[derive(serde::Serialize, serde::Deserialize)] struct Task { title: String }
+cargo fmt tidies code; cargo clippy finds mistakes. /// writes documentation.§/// Adds one. pub fn inc(n: u8) -> u8 { n + 1 }
+Box puts a value on the heap, which allows types that contain themselves.§enum List { Node(i32, Box<List>), End }
+Rc shares ownership; RefCell checks borrowing while running. Weak avoids cycles.§let n = std::rc::Rc::new(std::cell::RefCell::new(5)); *n.borrow_mut() += 1;
+Patterns can unpack values and add conditions.§match cmd { ["go", n] if *n != "0" => go(n), _ => help() }
+An LRU cache drops the least recently used item. Pair a map with an order list.§let mut order = std::collections::VecDeque::new(); order.push_back("key");
+spawn starts a thread; join waits for it.§let t = std::thread::spawn(|| 42); let n = t.join().unwrap();
+Channels send values between threads, so they need not share memory.§let (tx, rx) = std::sync::mpsc::channel(); tx.send(1).unwrap(); let v = rx.recv().unwrap();
+Arc shares data across threads. Mutex lets one thread use it at a time.§let n = std::sync::Arc::new(std::sync::Mutex::new(0)); *n.lock().unwrap() += 1;
+Atomics are thread-safe numbers. A pool reuses threads for many jobs.§use std::sync::atomic::{AtomicUsize, Ordering}; static DONE: AtomicUsize = AtomicUsize::new(0); DONE.fetch_add(1, Ordering::Relaxed);
+async code waits without blocking. Nothing happens until you .await it.§async fn hello() -> u8 { 1 } // later: let n = hello().await;
+Tokio runs async tasks. Run: cargo add tokio --features full§#[tokio::main] async fn main() { tokio::spawn(async { println!("task") }).await.unwrap(); }
+TcpListener accepts connections; give each one its own task.§let l = tokio::net::TcpListener::bind("127.0.0.1:8080").await?; let (socket, _) = l.accept().await?;
+A bounded channel makes fast senders wait for slow readers.§let (tx, mut rx) = tokio::sync::mpsc::channel::<String>(8);
+A Future is polled until Ready. A Waker asks to be polled again.§fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<u8> { Poll::Ready(1) }
+macro_rules writes code from patterns.§macro_rules! say { ($($x:expr),*) => { $( println!("{}", $x); )* } }
+Procedural macros are functions that generate code, in their own crate.§#[proc_macro_derive(Describe)] pub fn describe(input: TokenStream) -> TokenStream { TokenStream::new() }
+unsafe means you, not the compiler, guarantee memory safety. Explain why each time.§let x = 5; let p = &x as *const i32; let y = unsafe { *p };
+FFI connects Rust with C. Match types and agree who frees memory.§#[unsafe(no_mangle)] pub extern "C" fn add(a: i32, b: i32) -> i32 { a + b }
+Binary files are bytes. Convert groups of them into numbers.§let width = u32::from_le_bytes([4, 0, 0, 0]);
+Command starts other programs and reports how they ended.§let status = std::process::Command::new("cargo").arg("--version").status()?;
+An emulator loops: fetch an instruction, decode it, run it.§match opcode & 0xF000 { 0x1000 => pc = opcode & 0x0FFF, _ => {} }
+no_std removes the standard library; core still works.§#![no_std] pub fn checksum(d: &[u8]) -> u8 { d.iter().fold(0, |a, b| a ^ b) }
+HTTP is text: a request line, headers, a blank line, then a body.§let reply = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi";
+axum maps URLs to async functions. Run: cargo add axum tokio --features tokio/full§let app = axum::Router::new().route("/", axum::routing::get(|| async { "hi" }));
+SQLx talks to databases. Always bind values; never glue them into SQL.§sqlx::query("INSERT INTO habits (name) VALUES (?)").bind(name).execute(&pool).await?;
+Never store plain passwords. Use argon2, expire sessions and check ownership.§if note.owner_id != user.id { return Err(AppError::Forbidden); }
+tracing records structured events. Retry failures with growing delays.§tracing::info!(job_id = 7, "started"); let wait = 2u64.pow(attempt);
+Measure before optimising, always in release mode.§let t = std::time::Instant::now(); work(); println!("{:?}", t.elapsed());
+rayon splits iterator work across CPU cores. Run: cargo add rayon§use rayon::prelude::*; let total: u64 = (0..1000u64).into_par_iter().sum();
+WebAssembly runs Rust in browsers. wasm-bindgen connects it to JavaScript.§#[wasm_bindgen] pub fn tick(n: u32) -> u32 { n + 1 }
+CI runs checks on every push. A release build is optimised.§cargo fmt --check && cargo clippy -- -D warnings && cargo test && cargo build --release
+Write the goal, data format and failure cases before coding.§enum Command { Set(String, String), Get(String), Delete(String) }
+Define a small protocol, then test it with several clients.§// request: GET name  ->  reply: VALUE ferris
+Build one complete feature at a time: sign in, then issues, then roles.§struct Issue { id: u64, title: String, owner: u64, open: bool }
+Show your best work. A README says what it does, how to run it and why.§#[derive(serde::Deserialize)] struct Project { name: String, summary: String }`.split("\n").map(r=>r.split("§"));
+const INSTALL=`<h3>Install Rust (do this first)</h3><ol><li><b>Windows:</b> open <a href="https://rustup.rs" target="_blank" rel="noopener">rustup.rs</a>, download <b>rustup-init.exe</b> and double-click it. If it offers to install Visual Studio tools, say yes and let it finish. Then press Enter to accept the default.</li><li><b>Mac or Linux:</b> open the Terminal app, paste the line below, press Enter, then press Enter again to accept the default.<pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre>On a Mac, also run <code>xcode-select --install</code>. On Ubuntu or Debian, run <code>sudo apt install build-essential curl</code> (before the line above).</li><li><b>Close the terminal and open a new one.</b> On Windows, press the Start key, type PowerShell and press Enter.</li><li>Check it worked. You should see a version number:<pre>cargo --version</pre></li><li>Install <a href="https://code.visualstudio.com" target="_blank" rel="noopener">VS Code</a>. Open it, click Extensions on the left, search <b>rust-analyzer</b> and click Install.</li><li>Run your first program, one line at a time:<pre>cargo new hello
+cd hello
+cargo run</pre>You should see <b>Hello, world!</b></li></ol><p><b>Stuck?</b> "cargo is not recognized" or "command not found" means: close every terminal, open a new one, and if needed restart the computer. "linker not found" means the tools in step 1 or 2 are missing.</p>`;
+function home(){return `<h1>Learn Rust, one week at a time</h1><p>Each week: read the lesson, build the project, tick the boxes, get your certificate. Never coded before? Start at week 1, which shows how to install Rust.</p><button class="act" data-w="${Math.max(0,W.findIndex((_,i)=>!done(i)))}">Start next week</button><p><small>Unofficial course. Certificates are self-assessed.</small></p>`}
+function week(i){const [t,ch,p,name,d,cr]=W[i],x=M[modOf(i)],slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),T=S.t[i]||[];
+return `<h1>Week ${i+1}: ${t}</h1>${i?"":INSTALL}
+<h3>1. Read</h3><p>${esc(L[i][0])}</p><pre>${esc(L[i][1])}</pre><p><small>The example is a fragment, not a whole program. Want more? <a href="https://doc.rust-lang.org/book/${BOOK[ch]}.html" target="_blank" rel="noopener">Book chapter ${ch}</a> or <a href="${x[1]}" target="_blank" rel="noopener">videos</a>.</small></p>
+<h3>2. Practise</h3><p>${p}. Try it at <a href="https://play.rust-lang.org/" target="_blank" rel="noopener">play.rust-lang.org</a>.</p>
+<h3>3. Build: ${name}</h3><p>${d}</p><ol><li>In a terminal, type:<pre>cargo new ${slug}
+cd ${slug}</pre></li><li>Open that folder in VS Code (File, Open Folder) and edit <code>src/main.rs</code>.</li><li>Save, then type <code>cargo run</code>. Read the first error, fix it, run again.</li><li>Add one item at a time:<ul>${cr.split(";").map(a=>`<li>${esc(a)}</li>`).join("")}</ul></li></ol>
+<h3>4. Tick and finish</h3>${["I read the lesson","I did the practice","My project does everything listed","cargo test and cargo clippy show no errors"].map((a,j)=>`<label><input type="checkbox" data-t="${j}" ${T[j]?"checked":""}> ${a}</label>`).join("")}
+${done(i)?`<h3>Your certificate</h3><button class="act" id="print">Print or save as PDF</button><div id="cert"><svg width="105" height="70"><use href="#ferris"/></svg><h2>Certificate of completion</h2><div class="name">${esc(S.name)}</div><p>completed <b>Week ${i+1}: ${t}</b><br>and built <b>${name}</b> in Rust</p><p>${S.d[i]||""}</p><small>Rust Bootcamp, self-assessed</small></div>`:"<p>Tick all four to get your certificate.</p>"}
+<p>${i?`<button class="act" data-w="${i-1}">Back</button>`:""} ${i<59?`<button class="act" data-w="${i+1}">Next week</button>`:""}</p>`}
+function welcome(){return `<svg width="210" height="140" aria-hidden="true"><use href="#ferris"/></svg><h1>Welcome to Rust Bootcamp</h1><p>Type your name to start. It will go on every certificate you earn.</p><form id="join"><label for="start">Your name</label><input type="text" id="start" maxlength="60" required pattern=".*\\S.*" autocomplete="name"> <button class="act">Start bootcamp</button></form>`}
+function show(){$("#main").innerHTML=!S.name.trim()?welcome():cur<0?home():week(cur);nav()}
+document.addEventListener("submit",e=>{e.preventDefault();S.name=$("#start").value.trim();save();show()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){cur=+b.dataset.w;show();scrollTo(0,0)}if(e.target.id==="print")print()});
+document.addEventListener("change",e=>{const j=e.target.dataset.t;if(j===undefined)return;(S.t[cur]=S.t[cur]||[])[j]=e.target.checked;if(done(cur))S.d[cur]=S.d[cur]||new Date().toLocaleDateString(undefined,{dateStyle:"long"});else delete S.d[cur];save();show();$(`[data-t="${j}"]`).focus()});
+document.addEventListener("input",e=>{if(e.target.id!=="name")return;S.name=e.target.value;save();$("#cn").textContent=S.name;$("#print").disabled=!S.name.trim()});
+show();
+</script>
+</body>
+</html>
