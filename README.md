@@ -1,19 +1,76 @@
-# Rust Bootcamp 🦀
+<div align="center">
 
-A 60-week Rust course for beginners, in a single HTML file.
+# 🦀 Rust Bootcamp
 
-## What's inside
-- A short lesson and code example for every week
-- 60 projects with clear acceptance criteria
-- A step-by-step Rust install guide in week 1
-- Progress saved in your browser
-- A printable certificate for each week you complete
+### From `Hello, world!` to your own full-stack capstone in 60 weeks
 
-## How to use
+![Rust](https://img.shields.io/badge/Rust-b7410e?style=for-the-badge&logo=rust&logoColor=white)
+![Weeks](https://img.shields.io/badge/weeks-60-f74c00?style=for-the-badge)
+![Projects](https://img.shields.io/badge/projects-60-23201e?style=for-the-badge)
+![Price](https://img.shields.io/badge/price-free-2ea44f?style=for-the-badge)
+![Vibecoded](https://img.shields.io/badge/vibecoded-with_AI-8a2be2?style=for-the-badge)
+
+**One HTML file. No sign-up. No build step.**
+
+</div>
+
+---
+
+## ⚡ Quick start
+
 1. Download `rust-bootcamp-60-weeks.html`
-2. Open it in your browser
-3. Enter your name and start week 1
+2. Double-click it
+3. Type your name and start week 1
 
-## Note
-This is an unofficial course, not endorsed by the Rust Foundation.
-Certificates are self-assessed. An internet connection is needed for the linked videos and readings.
+Never installed Rust? Week 1 walks you through it.
+
+## 🤖 Vibecoded
+
+This course was vibecoded: the site, lessons and projects were generated with AI (Claude) from my prompts. The code examples haven't all been compiled, so if something looks wrong, check the official Rust Book and open an issue.
+
+## 🔁 Every week
+
+| 📖 Read | 🧪 Practise | 🔨 Build | 🏆 Earn |
+|:---:|:---:|:---:|:---:|
+| A short lesson | A quick exercise | A new project | A certificate |
+
+## 🗺️ Roadmap
+
+| Stage | Modules | You'll learn |
+|---|:---:|---|
+| 🌱 Foundations | 1–4 | Basics, ownership, data types, errors and testing |
+| ⚙️ Core Rust | 5–7 | Traits, lifetimes, iterators, smart pointers |
+| 🚀 Advanced | 8–11 | Concurrency, async, macros, unsafe, systems |
+| 🏗️ Real world | 12–14 | Web services, performance, WebAssembly, capstones |
+
+## 🎯 Projects you'll build
+
+`Crab Greeter` → `Mini Shell` → `CHIP-8 Emulator` → `Chat Relay` → `Team Issue Tracker`
+
+<details>
+<summary><b>💾 Where is my progress saved?</b></summary>
+
+In your browser's local storage. Clearing browser data erases it, and it doesn't sync between devices.
+</details>
+
+<details>
+<summary><b>📜 Are the certificates official?</b></summary>
+
+No. They're self-assessed and unlock when you tick off the week's checklist.
+</details>
+
+<details>
+<summary><b>🌐 Does it work offline?</b></summary>
+
+The lessons do. Videos, further reading, the Playground and installing tools need internet.
+</details>
+
+---
+
+<div align="center">
+
+**If this helps you, leave a ⭐**
+
+<sub>Unofficial project, not endorsed by the Rust Foundation.</sub>
+
+</div>
