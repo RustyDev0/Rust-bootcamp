@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🦀 Rust Bootcamp
+<img src="images/banner.svg" alt="Rust Bootcamp banner with Ferris the crab" width="100%">
 
 ### From `Hello, world!` to your own full-stack capstone in 60 weeks
 
@@ -24,9 +24,19 @@
 
 Never installed Rust? Week 1 walks you through it.
 
-## 🤖 Vibecoded
+## 📸 Screenshots
 
-This course was vibecoded: the site, lessons and projects were generated with AI (Claude) from my prompts. The code examples haven't all been compiled, so if something looks wrong, check the official Rust Book and open an issue.
+| Start with your name | Learn week by week |
+|:---:|:---:|
+| <img src="images/welcome.png" alt="Welcome screen"> | <img src="images/lesson.png" alt="Week 1 lesson page"> |
+
+<div align="center">
+<img src="images/certificate.png" alt="Sample certificate" width="70%">
+</div>
+
+## 🤖 70% vibecoded
+
+I wish I could say I made this site all by myself, but I'm still learning HTML, so about 70% of it was vibecoded with AI (Claude). The code examples haven't all been compiled, so if something looks wrong, check the official Rust Book and open an issue.
 
 ## 🔁 Every week
 
